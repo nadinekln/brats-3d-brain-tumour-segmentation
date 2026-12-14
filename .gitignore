@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Editors
+.vscode/
+.idea/
+
+# Data and model artefacts
+data/
+outputs/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.nii
+*.nii.gz
+
+# Notebook
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

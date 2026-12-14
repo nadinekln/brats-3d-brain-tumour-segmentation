@@ -1,0 +1,171 @@
+# 3D Multimodal Brain Tumour Segmentation — BraTS
+
+A 3D MRI brain-tumour segmentation project using PyTorch and MONAI. The project is designed to process four MRI modalities (T1, T1ce, T2 and FLAIR), train a 3D Attention U-Net with a combined Dice–Focal objective, evaluate tumour sub-regions, and optionally estimate predictive uncertainty with Monte Carlo Dropout.
+
+> **Reproducibility note:** This repository is a project template. Before presenting it as the exact implementation used in your CV, verify the model configuration, preprocessing, label mapping, loss weights, training schedule and evaluation protocol against your original experiments. Do not report example or placeholder metrics as measured results.
+
+## Project objectives
+
+- Combine four co-registered MRI modalities: T1, T1ce, T2 and FLAIR.
+- Train a 3D Attention U-Net for voxel-wise tumour segmentation.
+- Use a combined Dice and Focal loss.
+- Evaluate Whole Tumour (WT), Tumour Core (TC) and Enhancing Tumour (ET).
+- Report Dice and 95th-percentile Hausdorff distance (HD95).
+- Generate Monte Carlo Dropout uncertainty maps when the trained model contains active dropout layers.
+
+## Repository structure
+
+```text
+brats-3d-brain-tumour-segmentation/
+├── README.md
+├── requirements.txt
+├── LICENSE
+├── .gitignore
+├── configs/
+│   └── default.yaml
+├── src/
+│   ├── data_preprocessing/
+│   │   ├── dataset.py
+│   │   └── transforms.py
+│   ├── models/
+│   │   └── attention_unet.py
+│   ├── training/
+│   │   ├── losses.py
+│   │   └── train.py
+│   ├── evaluation/
+│   │   ├── metrics.py
+│   │   └── evaluate.py
+│   └── inference/
+│       ├── predict.py
+│       └── uncertainty.py
+├── notebooks/
+│   └── results_analysis.ipynb
+├── results/
+│   ├── metrics.csv
+│   ├── dice_scores.png             # generated after evaluation
+│   ├── segmentation_examples/
+│   └── uncertainty_maps/
+└── scripts/
+    └── plot_metrics.py
+```
+
+## Dataset
+
+This project expects preprocessed BraTS cases in a folder-per-case layout. Training/evaluation cases should contain four modality files and a segmentation label file. Inference-only cases may omit the label file. The default filename suffixes are configurable in `configs/default.yaml`.
+
+Example:
+
+```text
+data/
+└── BraTS-case-001/
+    ├── BraTS-case-001_t1.nii.gz
+    ├── BraTS-case-001_t1ce.nii.gz
+    ├── BraTS-case-001_t2.nii.gz
+    ├── BraTS-case-001_flair.nii.gz
+    └── BraTS-case-001_seg.nii.gz
+```
+
+The exact BraTS release and label convention must be checked. BraTS releases can differ in naming and label encoding. Do not redistribute the dataset; follow the dataset's access and use terms. Update the suffixes and label mapping in the YAML file to match your downloaded release.
+
+## Installation
+
+Python 3.10 or 3.11 is recommended.
+
+```bash
+git clone https://github.com/YOUR-USERNAME/brats-3d-brain-tumour-segmentation.git
+cd brats-3d-brain-tumour-segmentation
+
+python -m venv .venv
+# Windows:
+.venv\\Scripts\\activate
+# Linux/macOS:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+For GPU training, install the PyTorch build that matches your CUDA version using the official PyTorch installation selector, then install the remaining packages from `requirements.txt`.
+
+## Configure the dataset
+
+Edit `configs/default.yaml`:
+- `data.root`: path to the folder containing case directories.
+- `data.modalities`: exact modality suffixes in your files.
+- `data.label_suffix`: segmentation filename suffix.
+- `data.label_values`: raw label values used by your BraTS release.
+- `training`: patch size, batch size, epochs, learning rate and loss weights.
+
+The default label mapping assumes the common BraTS convention in which labels 1, 2 and 4 represent tumour subregions. Confirm this against your specific dataset version before training.
+
+## Train
+
+```bash
+python -m src.training.train --config configs/default.yaml
+```
+
+The script saves the best checkpoint and training history under the configured output directory.
+
+## Evaluate
+
+```bash
+python -m src.evaluation.evaluate \
+  --config configs/default.yaml \
+  --checkpoint outputs/best_model.pt
+```
+
+Evaluation computes Dice and HD95 for WT, TC and ET. HD95 is calculated on foreground surfaces and can be computationally expensive for large 3D volumes.
+
+## Run inference
+
+```bash
+python -m src.inference.predict \
+  --config configs/default.yaml \
+  --checkpoint outputs/best_model.pt \
+  --case data/BraTS-case-001 \
+  --output outputs/prediction.nii.gz
+```
+
+## Monte Carlo Dropout uncertainty
+
+```bash
+python -m src.inference.uncertainty \
+  --config configs/default.yaml \
+  --checkpoint outputs/best_model.pt \
+  --case data/BraTS-case-001 \
+  --output outputs/uncertainty.nii.gz \
+  --passes 20
+```
+
+Monte Carlo Dropout is meaningful only if dropout layers are present and enabled during stochastic inference. Verify that this matches the method used in your experiments.
+
+## Results
+
+Place only results generated by your own runs in `results/`. The `metrics.csv` file contains the expected column headers. Run:
+
+```bash
+python scripts/plot_metrics.py --input results/metrics.csv --output results/dice_scores.png
+```
+
+Recommended material to add:
+- A table of WT, TC and ET Dice scores and HD95 values.
+- Representative MRI slices with ground-truth and predicted masks.
+- Uncertainty maps, with a short explanation of the colour scale.
+- The split protocol, number of cases, preprocessing details and checkpoint-selection criterion.
+
+**Do not upload patient-identifiable data, restricted data, or the BraTS dataset itself.** Use anonymised, permitted visual examples only.
+
+## Limitations and responsible use
+
+This is an academic research project, not a clinically validated diagnostic system. Predictions must not be used for clinical decisions. Performance depends on the BraTS release, preprocessing, data split and evaluation implementation. Report these details to make comparisons interpretable.
+
+## Citation
+
+If you use BraTS, cite the corresponding challenge/dataset paper and follow the citation requirements for the exact release you used. Add your own project citation or DOI here if you later archive this repository.
+
+## Author
+
+**Souha Nadine Kilani**  
+Computer Science Engineering Student — Artificial Intelligence  
+Annaba, Algeria
+
+[GitHub profile](https://github.com/YOUR-USERNAME)
