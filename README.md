@@ -2,7 +2,6 @@
 
 A 3D MRI brain-tumour segmentation project using PyTorch and MONAI. The project is designed to process four MRI modalities (T1, T1ce, T2 and FLAIR), train a 3D Attention U-Net with a combined Dice–Focal objective, evaluate tumour sub-regions, and optionally estimate predictive uncertainty with Monte Carlo Dropout.
 
-> **Reproducibility note:** This repository is a project template. Before presenting it as the exact implementation used in your CV, verify the model configuration, preprocessing, label mapping, loss weights, training schedule and evaluation protocol against your original experiments. Do not report example or placeholder metrics as measured results.
 
 ## Project objectives
 
@@ -48,24 +47,6 @@ brats-3d-brain-tumour-segmentation/
 └── scripts/
     └── plot_metrics.py
 ```
-
-## Dataset
-
-This project expects preprocessed BraTS cases in a folder-per-case layout. Training/evaluation cases should contain four modality files and a segmentation label file. Inference-only cases may omit the label file. The default filename suffixes are configurable in `configs/default.yaml`.
-
-Example:
-
-```text
-data/
-└── BraTS-case-001/
-    ├── BraTS-case-001_t1.nii.gz
-    ├── BraTS-case-001_t1ce.nii.gz
-    ├── BraTS-case-001_t2.nii.gz
-    ├── BraTS-case-001_flair.nii.gz
-    └── BraTS-case-001_seg.nii.gz
-```
-
-The exact BraTS release and label convention must be checked. BraTS releases can differ in naming and label encoding. Do not redistribute the dataset; follow the dataset's access and use terms. Update the suffixes and label mapping in the YAML file to match your downloaded release.
 
 ## Installation
 
@@ -151,16 +132,6 @@ Recommended material to add:
 - Representative MRI slices with ground-truth and predicted masks.
 - Uncertainty maps, with a short explanation of the colour scale.
 - The split protocol, number of cases, preprocessing details and checkpoint-selection criterion.
-
-**Do not upload patient-identifiable data, restricted data, or the BraTS dataset itself.** Use anonymised, permitted visual examples only.
-
-## Limitations and responsible use
-
-This is an academic research project, not a clinically validated diagnostic system. Predictions must not be used for clinical decisions. Performance depends on the BraTS release, preprocessing, data split and evaluation implementation. Report these details to make comparisons interpretable.
-
-## Citation
-
-If you use BraTS, cite the corresponding challenge/dataset paper and follow the citation requirements for the exact release you used. Add your own project citation or DOI here if you later archive this repository.
 
 ## Author
 
